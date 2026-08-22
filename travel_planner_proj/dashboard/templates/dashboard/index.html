@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+  <h2 class="tp-section-title">Welcome back, {{ request.user.first_name|default:request.user.username }}!</h2>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="tp-stat-card bg-grad-blue"><div class="label">Total Trips</div><h3>{{ total_trips }}</h3></div></div>
+    <div class="col-6 col-md-3"><div class="tp-stat-card bg-grad-orange"><div class="label">Total Spent</div><h3>${{ total_spent }}</h3></div></div>
+    <div class="col-6 col-md-3"><div class="tp-stat-card bg-grad-green"><div class="label">Total Budget</div><h3>${{ total_budget }}</h3></div></div>
+    <div class="col-6 col-md-3"><div class="tp-stat-card bg-grad-purple"><div class="label">Countries Visited</div><h3>{{ countries_count }}</h3></div></div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <div class="tp-form-card">
+        <h6 class="tp-section-title">Trips by Status</h6>
+        <canvas id="statusChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="tp-form-card">
+        <h6 class="tp-section-title">Expenses by Category</h6>
+        <canvas id="expenseChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="tp-form-card">
+        <h6 class="tp-section-title">Budget vs. Spent per Trip</h6>
+        <canvas id="tripSpendChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="tp-form-card">
+        <h5 class="tp-section-title"><i class="bi bi-calendar-event"></i> Upcoming Trips</h5>
+        {% for trip in upcoming_trips %}
+          <div class="d-flex justify-content-between border-bottom py-2">
+            <a href="{{ trip.get_absolute_url }}">{{ trip.title }}</a>
+            <span class="text-muted small">{{ trip.start_date }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted small">No upcoming trips. <a href="{% url 'trips:create' %}">Plan one now</a>!</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="tp-form-card">
+        <h5 class="tp-section-title"><i class="bi bi-bag-check"></i> Packing Readiness</h5>
+        {% for entry in packing_overview %}
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>{{ entry.trip.title }}</span><span>{{ entry.progress }}%</span>
+            </div>
+            <div class="progress" style="height:8px;"><div class="progress-bar bg-info" style="width:{{ entry.progress }}%"></div></div>
+          </div>
+        {% empty %}
+          <p class="text-muted small">No active trips to track packing for.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const statusData = {{ trip_status_chart|safe }};
+  new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: { labels: statusData.labels, datasets: [{ data: statusData.values,
+      backgroundColor: ['#6c757d', '#0d6efd', '#fd7e14', '#198754', '#dc3545'] }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  const expenseData = {{ expense_category_chart|safe }};
+  new Chart(document.getElementById('expenseChart'), {
+    type: 'pie',
+    data: { labels: expenseData.labels, datasets: [{ data: expenseData.values, backgroundColor: expenseData.colors }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  const tripSpendData = {{ trip_spending_chart|safe }};
+  new Chart(document.getElementById('tripSpendChart'), {
+    type: 'bar',
+    data: {
+      labels: tripSpendData.labels,
+      datasets: [
+        { label: 'Budget', data: tripSpendData.budget, backgroundColor: '#0d6efd' },
+        { label: 'Spent', data: tripSpendData.spent, backgroundColor: '#fd7e14' },
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

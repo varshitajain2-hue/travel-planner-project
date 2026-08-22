@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-5">
+      <div class="tp-form-card">
+        <h2 class="tp-section-title">Welcome Back</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+            <input type="text" name="{{ form.username.html_name }}" class="form-control"
+                   id="{{ form.username.id_for_label }}" autofocus required>
+            {% for error in form.username.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+            <input type="password" name="{{ form.password.html_name }}" class="form-control"
+                   id="{{ form.password.id_for_label }}" required>
+            {% for error in form.password.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> Log In</button>
+        </form>
+        <div class="d-flex justify-content-between mt-3">
+          <a href="{% url 'accounts:password_reset' %}" class="small">Forgot password?</a>
+          <a href="{% url 'accounts:signup' %}" class="small">Create an account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

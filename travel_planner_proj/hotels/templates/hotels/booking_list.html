@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="container">
+  <h2 class="tp-section-title">My Hotel Bookings</h2>
+  <div class="table-responsive">
+    <table class="table align-middle tp-form-card">
+      <thead>
+        <tr><th>Hotel</th><th>Trip</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Total</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for booking in bookings %}
+          <tr>
+            <td><a href="{{ booking.hotel.get_absolute_url }}">{{ booking.hotel.name }}</a></td>
+            <td>{{ booking.trip.title|default:"—" }}</td>
+            <td>{{ booking.check_in }}</td>
+            <td>{{ booking.check_out }}</td>
+            <td>{{ booking.nights }}</td>
+            <td>${{ booking.total_price }}</td>
+            <td><span class="badge bg-secondary">{{ booking.get_status_display }}</span></td>
+            <td>
+              {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+                <a href="{% url 'hotels:cancel_booking' booking.pk %}" class="btn btn-sm btn-outline-danger">Cancel</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No bookings yet. <a href="{% url 'hotels:list' %}">Browse hotels</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

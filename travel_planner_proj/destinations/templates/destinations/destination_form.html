@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Edit Destination{% else %}Add Destination{% endif %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="tp-form-card">
+        <h2 class="tp-section-title">{% if object %}Edit Destination{% else %}Add New Destination{% endif %}</h2>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Name</label>{{ form.name }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">Category</label>{{ form.category }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">City</label>{{ form.city }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">Country</label>{{ form.country }}</div>
+          </div>
+          <div class="mb-3"><label class="form-label">Description</label>{{ form.description }}</div>
+          <div class="mb-3"><label class="form-label">Image</label>{{ form.image }}</div>
+          <div class="row">
+            <div class="col-md-4 mb-3"><label class="form-label">Best Season</label>{{ form.best_season }}</div>
+            <div class="col-md-4 mb-3"><label class="form-label">Avg. Cost/Day</label>{{ form.average_cost_per_day }}</div>
+            <div class="col-md-4 mb-3"><label class="form-label">Budget Level</label>{{ form.budget_level }}</div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Latitude</label>{{ form.latitude }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">Longitude</label>{{ form.longitude }}</div>
+          </div>
+          <div class="form-check mb-3">
+            {{ form.is_featured }}
+            <label class="form-check-label">Feature this destination on the homepage</label>
+          </div>
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Save Destination</button>
+          <a href="{% url 'destinations:list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

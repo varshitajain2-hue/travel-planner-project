@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Trips{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+    <h2 class="tp-section-title mb-0">My Trips</h2>
+    <a href="{% url 'trips:create' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Plan New Trip</a>
+  </div>
+
+  <div class="mb-4 d-flex gap-2 flex-wrap">
+    <a href="{% url 'trips:list' %}" class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+    {% for value, label in status_choices %}
+      <a href="?status={{ value }}" class="btn btn-sm {% if current_status == value %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+    {% for trip in trips %}
+      <div class="col-lg-4 col-md-6">
+        <div class="card tp-card">
+          {% if trip.cover_image %}
+            <img src="{{ trip.cover_image.url }}" class="tp-card-img" alt="{{ trip.title }}">
+          {% else %}
+            <img src="{% static 'img/hero-placeholder.svg' %}" class="tp-card-img" alt="{{ trip.title }}">
+          {% endif %}
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <h5 class="card-title mb-1">{{ trip.title }}</h5>
+              <span class="badge badge-status-{{ trip.status }}">{{ trip.get_status_display }}</span>
+            </div>
+            <p class="text-muted small mb-1"><i class="bi bi-geo-alt"></i> {{ trip.display_destination }}</p>
+            <p class="small mb-2"><i class="bi bi-calendar3"></i> {{ trip.start_date|date:"M d" }} - {{ trip.end_date|date:"M d, Y" }} ({{ trip.duration_days }}d)</p>
+            <div class="progress mb-2" style="height:6px;">
+              <div class="progress-bar bg-success" style="width:{{ trip.packing_progress }}%"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small text-muted">Budget: ${{ trip.total_budget }}</span>
+              <a href="{{ trip.get_absolute_url }}" class="btn btn-sm btn-primary">Manage <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="empty-state">
+          <i class="bi bi-suitcase-lg"></i>
+          <p>No trips yet. <a href="{% url 'trips:create' %}">Plan your first trip</a>!</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Edit Note{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="tp-form-card">
+        <h2 class="tp-section-title">Edit Note</h2>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-2"><label class="form-label">Title</label>{{ form.title }}</div>
+          <div class="mb-2"><label class="form-label">Content</label>{{ form.content }}</div>
+          <div class="form-check mb-3">{{ form.is_pinned }}<label class="form-check-label">Pin this note</label></div>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Save</button>
+          <a href="{% url 'notes:list' trip.pk %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

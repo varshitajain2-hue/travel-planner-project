@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ hotel.name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <img src="{{ hotel.display_image_url }}" class="img-fluid rounded-4 mb-3 w-100" style="max-height:380px;object-fit:cover;" alt="{{ hotel.name }}">
+      <div class="d-flex justify-content-between align-items-start flex-wrap">
+        <div>
+          <h1 class="mb-1">{{ hotel.name }}</h1>
+          <p class="text-muted"><i class="bi bi-geo-alt"></i> {{ hotel.address }}, {{ hotel.destination.city }}, {{ hotel.destination.country }}</p>
+        </div>
+        <p class="star-rating fs-5">{% for i in "12345" %}<i class="bi bi-star{% if forloop.counter <= hotel.star_rating %}-fill{% endif %}"></i>{% endfor %}</p>
+      </div>
+
+      <p class="mt-2">{{ hotel.description|default:"No description provided."|linebreaks }}</p>
+
+      {% if hotel.amenities_list %}
+        <h6 class="mt-3">Amenities</h6>
+        <div>{% for a in hotel.amenities_list %}<span class="chip"><i class="bi bi-check2"></i> {{ a }}</span>{% endfor %}</div>
+      {% endif %}
+
+      <div class="row mt-4">
+        <div class="col-md-6"><p><i class="bi bi-envelope"></i> {{ hotel.contact_email|default:"—" }}</p></div>
+        <div class="col-md-6"><p><i class="bi bi-telephone"></i> {{ hotel.contact_phone|default:"—" }}</p></div>
+      </div>
+
+      {% if user.is_staff %}
+        <div class="d-flex gap-2">
+          <a href="{% url 'hotels:update' hotel.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+          <a href="{% url 'hotels:delete' hotel.pk %}" class="btn btn-outline-danger js-confirm" data-confirm="Delete this hotel?"><i class="bi bi-trash"></i> Delete</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="tp-form-card">
+        <h4 class="text-primary">${{ hotel.price_per_night }}<span class="small text-muted fw-normal"> / night</span></h4>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'hotels:book' hotel.pk %}">
+            {% csrf_token %}
+            <div class="mb-2"><label class="form-label">Link to Trip (optional)</label>{{ booking_form.trip }}</div>
+            <div class="row">
+              <div class="col-6 mb-2"><label class="form-label">Check-in</label>{{ booking_form.check_in }}</div>
+              <div class="col-6 mb-2"><label class="form-label">Check-out</label>{{ booking_form.check_out }}</div>
+            </div>
+            <div class="row">
+              <div class="col-6 mb-2"><label class="form-label">Guests</label>{{ booking_form.guests }}</div>
+              <div class="col-6 mb-2"><label class="form-label">Rooms</label>{{ booking_form.rooms }}</div>
+            </div>
+            <div class="mb-3"><label class="form-label">Special Requests</label>{{ booking_form.special_requests }}</div>
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-journal-check"></i> Request Booking</button>
+          </form>
+        {% else %}
+          <p class="text-muted small">Please <a href="{% url 'accounts:login' %}">log in</a> to book this hotel.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

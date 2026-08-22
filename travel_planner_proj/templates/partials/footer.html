@@ -1,0 +1,32 @@
+<footer class="tp-footer">
+  <div class="container">
+    <div class="row gy-4">
+      <div class="col-md-4">
+        <h5 class="text-white d-flex align-items-center gap-2"><span class="tp-brand-mark"><i class="bi bi-compass-fill"></i></span> {{ SITE_NAME }}</h5>
+        <p class="small">{{ SITE_TAGLINE }} Plan destinations, itineraries, budgets and packing lists all in one place.</p>
+      </div>
+      <div class="col-md-4">
+        <h6 class="text-white">Explore</h6>
+        <ul class="list-unstyled small">
+          <li><a href="{% url 'destinations:list' %}">Destinations</a></li>
+          <li><a href="{% url 'hotels:list' %}">Hotels</a></li>
+          {% if user.is_authenticated %}<li><a href="{% url 'trips:list' %}">My Trips</a></li>{% endif %}
+        </ul>
+      </div>
+      <div class="col-md-4">
+        <h6 class="text-white">Account</h6>
+        <ul class="list-unstyled small">
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'accounts:profile' %}">Profile</a></li>
+            <li><a href="{% url 'dashboard:index' %}">Dashboard</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:login' %}">Login</a></li>
+            <li><a href="{% url 'accounts:signup' %}">Sign Up</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary my-3">
+    <p class="text-center small mb-0">&copy; {% now "Y" %} {{ SITE_NAME }}. Built with Django 5 &amp; Bootstrap 5.</p>
+  </div>
+</footer>

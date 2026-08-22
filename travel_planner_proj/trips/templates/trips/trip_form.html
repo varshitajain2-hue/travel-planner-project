@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Edit Trip{% else %}Plan New Trip{% endif %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="tp-form-card">
+        <h2 class="tp-section-title">{% if object %}Edit Trip{% else %}Plan a New Trip{% endif %}</h2>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="mb-3"><label class="form-label">Trip Title</label>{{ form.title }}</div>
+          <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Destination (from catalog)</label>{{ form.destination }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">Or Custom Destination Name</label>{{ form.destination_name }}</div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Start Date</label>{{ form.start_date }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">End Date</label>{{ form.end_date }}</div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Status</label>{{ form.status }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">Total Budget ($)</label>{{ form.total_budget }}</div>
+          </div>
+          <div class="mb-3"><label class="form-label">Cover Image</label>{{ form.cover_image }}</div>
+          <div class="mb-3"><label class="form-label">Notes</label>{{ form.notes }}</div>
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Save Trip</button>
+          <a href="{% url 'trips:list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Favorites{% endblock %}
+{% block content %}
+<div class="container">
+  <h2 class="tp-section-title">My Favorite Destinations</h2>
+  <div class="row g-4">
+    {% for favorite in favorites %}
+      <div class="col-lg-4 col-md-6">
+        <div class="card tp-card">
+          {% if favorite.destination.image %}
+            <img src="{{ favorite.destination.image.url }}" class="tp-card-img" alt="{{ favorite.destination.name }}">
+          {% else %}
+            <img src="{% static 'img/hero-placeholder.svg' %}" class="tp-card-img" alt="{{ favorite.destination.name }}">
+          {% endif %}
+          <div class="card-body">
+            <h5 class="card-title">{{ favorite.destination.name }}</h5>
+            <p class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> {{ favorite.destination.city }}, {{ favorite.destination.country }}</p>
+            <a href="{{ favorite.destination.get_absolute_url }}" class="btn btn-sm btn-primary">View <i class="bi bi-arrow-right-short"></i></a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="empty-state"><i class="bi bi-heart"></i><p>You haven't favorited any destinations yet. <a href="{% url 'destinations:list' %}">Browse destinations</a>.</p></div></div>
+    {% endfor %}
+  </div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

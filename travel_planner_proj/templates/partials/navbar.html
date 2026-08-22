@@ -1,0 +1,51 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark tp-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}"><span class="tp-brand-mark"><i class="bi bi-compass-fill"></i></span><span>{{ SITE_NAME }}</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'destinations:list' %}"><i class="bi bi-geo-alt"></i> Destinations</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'hotels:list' %}"><i class="bi bi-building"></i> Hotels</a></li>
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'trips:list' %}"><i class="bi bi-suitcase-lg"></i> My Trips</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:index' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        {% endif %}
+      </ul>
+
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'hotels:my_bookings' %}"><i class="bi bi-journal-check"></i> Bookings</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'reviews:favorite_list' %}"><i class="bi bi-heart"></i> Favorites</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+              <img src="{{ user.profile.avatar_url }}" class="avatar-circle" alt="{{ user.username }}" style="width:28px;height:28px;">
+              {{ user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person"></i> My Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:edit_profile' %}"><i class="bi bi-gear"></i> Edit Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}"><i class="bi bi-key"></i> Change Password</a></li>
+              {% if user.is_staff %}
+                <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock"></i> Admin Panel</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form action="{% url 'accounts:logout' %}" method="post" class="px-3">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item px-0"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}"><i class="bi bi-box-arrow-in-right"></i> Login</a></li>
+          <li class="nav-item"><a class="btn tp-nav-cta ms-lg-2 px-3" href="{% url 'accounts:signup' %}">Start planning <i class="bi bi-arrow-up-right"></i></a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

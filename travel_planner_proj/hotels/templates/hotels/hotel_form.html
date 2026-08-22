@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Edit Hotel{% else %}Add Hotel{% endif %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="tp-form-card">
+        <h2 class="tp-section-title">{% if object %}Edit Hotel{% else %}Add New Hotel{% endif %}</h2>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Name</label>{{ form.name }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">Destination</label>{{ form.destination }}</div>
+          </div>
+          <div class="mb-3"><label class="form-label">Address</label>{{ form.address }}</div>
+          <div class="mb-3"><label class="form-label">Description</label>{{ form.description }}</div>
+          <div class="mb-3"><label class="form-label">Image</label>{{ form.image }}</div>
+          <div class="row">
+            <div class="col-md-4 mb-3"><label class="form-label">Star Rating</label>{{ form.star_rating }}</div>
+            <div class="col-md-4 mb-3"><label class="form-label">Price/Night</label>{{ form.price_per_night }}</div>
+            <div class="col-md-4 mb-3"><label class="form-label">Total Rooms</label>{{ form.total_rooms }}</div>
+          </div>
+          <div class="mb-3"><label class="form-label">Amenities</label>{{ form.amenities }}</div>
+          <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Contact Email</label>{{ form.contact_email }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">Contact Phone</label>{{ form.contact_phone }}</div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Save Hotel</button>
+          <a href="{% url 'hotels:list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

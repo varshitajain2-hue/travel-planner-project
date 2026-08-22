@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Expenses - {{ trip.title }}{% endblock %}
+{% block content %}
+<div class="container">
+  <h2 class="tp-section-title">Expenses & Budget - {{ trip.title }}</h2>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="tp-stat-card bg-grad-blue"><div class="label">Budget</div><h3>${{ trip.total_budget }}</h3></div></div>
+    <div class="col-6 col-md-3"><div class="tp-stat-card bg-grad-orange"><div class="label">Spent</div><h3>${{ total_spent }}</h3></div></div>
+    <div class="col-6 col-md-3"><div class="tp-stat-card bg-grad-green"><div class="label">Remaining</div><h3>${{ trip.budget_remaining }}</h3></div></div>
+    <div class="col-6 col-md-3"><div class="tp-stat-card bg-grad-purple"><div class="label">Entries</div><h3>{{ expenses|length }}</h3></div></div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="tp-form-card">
+        <h6 class="tp-section-title">Spending by Category</h6>
+        <canvas id="categoryChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="tp-form-card">
+        <h6 class="tp-section-title">Budget vs. Actual</h6>
+        <canvas id="budgetChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="tp-form-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0"><i class="bi bi-receipt"></i> Expenses</h5>
+          <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addExpenseModal"><i class="bi bi-plus"></i> Add Expense</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Amount</th><th></th></tr></thead>
+            <tbody>
+              {% for expense in expenses %}
+                <tr>
+                  <td>{{ expense.title }}</td>
+                  <td>{% if expense.category %}<span class="chip">{{ expense.category.name }}</span>{% endif %}</td>
+                  <td>{{ expense.date }}</td>
+                  <td>${{ expense.amount }}</td>
+                  <td>
+                    <a href="{% url 'expenses:edit' trip.pk expense.pk %}" class="text-primary"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'expenses:delete' trip.pk expense.pk %}" class="text-danger js-confirm" data-confirm="Delete this expense?"><i class="bi bi-trash"></i></a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-3">No expenses recorded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="tp-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Budget Plan</h5>
+          <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addBudgetModal"><i class="bi bi-plus"></i> Add Category</button>
+        </div>
+        {% for budget in budgets %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>{{ budget.category.name }}</span>
+              <span>${{ budget.actual_spent }} / ${{ budget.planned_amount }}
+                <a href="{% url 'expenses:delete_budget' trip.pk budget.pk %}" class="text-danger js-confirm" data-confirm="Remove this budget category?"><i class="bi bi-x"></i></a>
+              </span>
+            </div>
+            <div class="progress" style="height:8px;">
+              <div class="progress-bar {% if budget.percent_used > 100 %}bg-danger{% elif budget.percent_used > 80 %}bg-warning{% else %}bg-success{% endif %}"
+                   style="width:{{ budget.percent_used }}%"></div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted small">No budget categories set yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Expense Modal -->
+<div class="modal fade" id="addExpenseModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'expenses:add' trip.pk %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-header"><h5 class="modal-title">Add Expense</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-2"><label class="form-label">Title</label>{{ expense_form.title }}</div>
+          <div class="mb-2"><label class="form-label">Category</label>{{ expense_form.category }}</div>
+          <div class="row">
+            <div class="col-6 mb-2"><label class="form-label">Amount</label>{{ expense_form.amount }}</div>
+            <div class="col-6 mb-2"><label class="form-label">Date</label>{{ expense_form.date }}</div>
+          </div>
+          <div class="mb-2"><label class="form-label">Notes</label>{{ expense_form.notes }}</div>
+          <div class="mb-2"><label class="form-label">Receipt Image</label>{{ expense_form.receipt_image }}</div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-primary">Add Expense</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Budget Modal -->
+<div class="modal fade" id="addBudgetModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'expenses:add_budget' trip.pk %}">
+        {% csrf_token %}
+        <div class="modal-header"><h5 class="modal-title">Add Budget Category</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-2"><label class="form-label">Category</label>{{ budget_form.category }}</div>
+          <div class="mb-2"><label class="form-label">Planned Amount</label>{{ budget_form.planned_amount }}</div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-primary">Add Budget</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const categoryData = {{ chart_data|safe }};
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+      labels: categoryData.labels,
+      datasets: [{ data: categoryData.values, backgroundColor: categoryData.colors }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  const budgetData = {{ budget_chart_data|safe }};
+  new Chart(document.getElementById('budgetChart'), {
+    type: 'bar',
+    data: {
+      labels: budgetData.labels,
+      datasets: [
+        { label: 'Planned', data: budgetData.planned, backgroundColor: '#0d6efd' },
+        { label: 'Actual', data: budgetData.actual, backgroundColor: '#fd7e14' },
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

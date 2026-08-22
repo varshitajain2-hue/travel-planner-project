@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ destination.name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% if destination.image %}
+        <img src="{{ destination.image.url }}" class="img-fluid rounded-4 mb-3 w-100" style="max-height:420px;object-fit:cover;" alt="{{ destination.name }}">
+      {% else %}
+        <img src="{% static 'img/hero-placeholder.svg' %}" class="img-fluid rounded-4 mb-3 w-100" style="max-height:420px;object-fit:cover;" alt="{{ destination.name }}">
+      {% endif %}
+
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <h1 class="mb-1">{{ destination.name }}</h1>
+          <p class="text-muted"><i class="bi bi-geo-alt"></i> {{ destination.city }}, {{ destination.country }}</p>
+        </div>
+        <div class="text-end">
+          {% if destination.review_count %}
+            <span class="star-rating fs-5"><i class="bi bi-star-fill"></i> {{ destination.average_rating }}</span>
+            <p class="small text-muted mb-0">{{ destination.review_count }} review{{ destination.review_count|pluralize }}</p>
+          {% else %}
+            <span class="text-muted"><i class="bi bi-sparkles"></i> New destination</span>
+            <p class="small text-muted mb-0">Be the first to review</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <p class="mt-3">{{ destination.description|linebreaks }}</p>
+
+      <div class="row g-3 my-3">
+        <div class="col-6 col-md-3"><span class="chip"><i class="bi bi-cash"></i> {{ destination.budget_level }}</span></div>
+        <div class="col-6 col-md-3"><span class="chip"><i class="bi bi-currency-dollar"></i> ${{ destination.average_cost_per_day }}/day</span></div>
+        {% if destination.category %}<div class="col-6 col-md-3"><span class="chip"><i class="bi bi-tag"></i> {{ destination.category.name }}</span></div>{% endif %}
+        {% if destination.best_season %}<div class="col-6 col-md-3"><span class="chip"><i class="bi bi-sun"></i> {{ destination.best_season }}</span></div>{% endif %}
+      </div>
+
+      {% if user.is_authenticated %}
+        <div class="d-flex gap-2 flex-wrap mb-4">
+          <form method="post" action="{% url 'reviews:toggle_favorite' destination.slug %}">
+            {% csrf_token %}
+            <button class="btn {% if is_favorited %}btn-danger{% else %}btn-outline-danger{% endif %}">
+              <i class="bi bi-heart{% if is_favorited %}-fill{% endif %}"></i> {% if is_favorited %}Favorited{% else %}Add to Favorites{% endif %}
+            </button>
+          </form>
+          <a href="{% url 'trips:create' %}" class="btn btn-outline-primary"><i class="bi bi-suitcase-lg"></i> Plan a Trip Here</a>
+          {% if user.is_staff or destination.created_by == user %}
+            <a href="{% url 'destinations:update' destination.slug %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+            <a href="{% url 'destinations:delete' destination.slug %}" class="btn btn-outline-danger js-confirm" data-confirm="Delete this destination?"><i class="bi bi-trash"></i> Delete</a>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Hotels in this destination -->
+      {% if destination.hotels.exists %}
+        <h4 class="tp-section-title">Hotels in {{ destination.city }}</h4>
+        <div class="row g-3 mb-4">
+          {% for hotel in destination.hotels.all|slice:":3" %}
+            <div class="col-md-4">
+              <div class="card tp-card">
+                <div class="card-body">
+                  <h6>{{ hotel.name }}</h6>
+                  <p class="small text-muted mb-1">{{ hotel.star_rating }} <i class="bi bi-star-fill text-warning"></i></p>
+                  <p class="small mb-2">${{ hotel.price_per_night }}/night</p>
+                  <a href="{{ hotel.get_absolute_url }}" class="btn btn-sm btn-outline-primary">View</a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Reviews -->
+      <h4 class="tp-section-title">Reviews</h4>
+      {% if user.is_authenticated %}
+        <div class="tp-form-card mb-4">
+          <h6>{% if user_has_reviewed %}Update your review{% else %}Write a review{% endif %}</h6>
+          <form method="post" action="{% url 'reviews:add_review' destination.slug %}">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label">Rating</label>
+                {{ review_form.rating }}
+              </div>
+              <div class="col-md-9">
+                <label class="form-label">Title</label>
+                {{ review_form.title }}
+              </div>
+              <div class="col-12">
+                <label class="form-label">Comment</label>
+                {{ review_form.comment }}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-send"></i> Submit Review</button>
+          </form>
+        </div>
+      {% endif %}
+
+      {% for review in reviews %}
+        <div class="border-bottom pb-3 mb-3">
+          <div class="d-flex justify-content-between">
+            <strong>{{ review.title }}</strong>
+            <span class="star-rating">{% for i in "12345" %}<i class="bi bi-star{% if forloop.counter <= review.rating %}-fill{% endif %}"></i>{% endfor %}</span>
+          </div>
+          <p class="small text-muted mb-1">by {{ review.user.username }} on {{ review.created_at|date:"M d, Y" }}</p>
+          <p class="mb-1">{{ review.comment }}</p>
+          {% if review.user == user %}
+            <a href="{% url 'reviews:delete_review' review.pk %}" class="small text-danger js-confirm" data-confirm="Delete your review?">Delete</a>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="text-muted">No reviews yet. Be the first to share your experience!</p>
+      {% endfor %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="tp-form-card">
+        <h6 class="tp-section-title">Quick Facts</h6>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><i class="bi bi-geo-alt text-primary"></i> {{ destination.city }}, {{ destination.country }}</li>
+          <li class="mb-2"><i class="bi bi-cash-coin text-success"></i> Avg. ${{ destination.average_cost_per_day }}/day</li>
+          <li class="mb-2"><i class="bi bi-calendar-check text-warning"></i> Best season: {{ destination.best_season|default:"Year-round" }}</li>
+          <li class="mb-2"><i class="bi bi-building text-info"></i> {{ destination.hotels.count }} hotels listed</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

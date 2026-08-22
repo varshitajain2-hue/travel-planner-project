@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="tp-form-card">
+        <h2 class="tp-section-title">Edit Profile</h2>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <h6 class="text-muted mb-3">Account Details</h6>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">First Name</label>
+              {{ user_form.first_name }}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Last Name</label>
+              {{ user_form.last_name }}
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Email</label>
+            {{ user_form.email }}
+          </div>
+
+          <h6 class="text-muted mb-3">Profile Details</h6>
+          <div class="mb-3">
+            <label class="form-label">Avatar</label>
+            {{ profile_form.avatar }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Bio</label>
+            {{ profile_form.bio }}
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Phone Number</label>
+              {{ profile_form.phone_number }}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Country</label>
+              {{ profile_form.country }}
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Date of Birth</label>
+              {{ profile_form.date_of_birth }}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Travel Style</label>
+              {{ profile_form.travel_style }}
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Save Changes</button>
+          <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="tp-form-card text-center">
+        <img src="{{ profile.avatar_url }}" alt="{{ user.username }}" class="avatar-lg mb-3">
+        <h4 class="mb-0">{{ user.get_full_name|default:user.username }}</h4>
+        <p class="text-muted mb-2">@{{ user.username }}</p>
+        <span class="chip">{{ profile.get_travel_style_display }}</span>
+        {% if profile.country %}<span class="chip"><i class="bi bi-geo"></i> {{ profile.country }}</span>{% endif %}
+        <p class="mt-3 small">{{ profile.bio|default:"No bio added yet." }}</p>
+        <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary w-100 mt-2"><i class="bi bi-pencil"></i> Edit Profile</a>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="tp-stat-card bg-grad-blue"><div class="label">Trips</div><h3>{{ trip_count }}</h3></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="tp-stat-card bg-grad-orange"><div class="label">Email</div><p class="small mb-0 text-truncate">{{ user.email|default:"—" }}</p></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="tp-stat-card bg-grad-green"><div class="label">Joined</div><p class="small mb-0">{{ user.date_joined|date:"M Y" }}</p></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="tp-stat-card bg-grad-purple"><div class="label">Phone</div><p class="small mb-0">{{ profile.phone_number|default:"—" }}</p></div>
+        </div>
+      </div>
+
+      <div class="tp-form-card">
+        <h5 class="tp-section-title">Recent Trips</h5>
+        {% if recent_trips %}
+          <ul class="list-group list-group-flush">
+            {% for trip in recent_trips %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a href="{{ trip.get_absolute_url }}">{{ trip.title }}</a>
+                <span class="badge badge-status-{{ trip.status }}">{{ trip.get_status_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">You haven't planned any trips yet. <a href="{% url 'trips:create' %}">Start planning</a>!</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

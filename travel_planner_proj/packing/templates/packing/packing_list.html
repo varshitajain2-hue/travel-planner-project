@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Packing List - {{ trip.title }}{% endblock %}
+{% block content %}
+<div class="container">
+  <h2 class="tp-section-title">Packing List - {{ trip.title }}</h2>
+
+  <div class="tp-form-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span class="fw-bold">{{ packed_count }} / {{ total_count }} packed</span>
+      <span id="packing-progress-label">{{ trip.packing_progress }}%</span>
+    </div>
+    <div class="progress" style="height:12px;">
+      <div class="progress-bar bg-success" id="packing-progress-bar" style="width:{{ trip.packing_progress }}%">{{ trip.packing_progress }}%</div>
+    </div>
+  </div>
+
+  {% if essential_pending %}
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Don't forget these essentials:
+      {% for item in essential_pending %}<strong>{{ item.name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="tp-form-card">
+        {% csrf_token %}
+        {% regroup items by get_category_display as category_list %}
+        {% for category in category_list %}
+          <h6 class="text-muted mt-3">{{ category.grouper }}</h6>
+          <ul class="list-group list-group-flush mb-2">
+            {% for item in category.list %}
+              <li class="list-group-item d-flex justify-content-between align-items-center packing-item {% if item.is_packed %}packed{% endif %}">
+                <div class="form-check">
+                  <input class="form-check-input js-toggle-packed" type="checkbox" {% if item.is_packed %}checked{% endif %}
+                         data-url="{% url 'packing:toggle' trip.pk item.pk %}" id="item{{ item.pk }}">
+                  <label class="form-check-label item-name" for="item{{ item.pk }}">
+                    {{ item.name }} {% if item.quantity > 1 %}<span class="text-muted">x{{ item.quantity }}</span>{% endif %}
+                    {% if item.is_essential %}<span class="badge bg-warning text-dark ms-1">essential</span>{% endif %}
+                  </label>
+                </div>
+                <a href="{% url 'packing:delete' trip.pk item.pk %}" class="text-danger js-confirm" data-confirm="Remove this item?"><i class="bi bi-trash"></i></a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% empty %}
+          <p class="text-muted">Your packing list is empty. Add items using the form.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="tp-form-card">
+        <h6 class="tp-section-title">Add Item</h6>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-2"><label class="form-label">Item Name</label>{{ form.name }}</div>
+          <div class="mb-2"><label class="form-label">Category</label>{{ form.category }}</div>
+          <div class="mb-2"><label class="form-label">Quantity</label>{{ form.quantity }}</div>
+          <div class="form-check mb-3">{{ form.is_essential }}<label class="form-check-label">Mark as essential</label></div>
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-circle"></i> Add Item</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

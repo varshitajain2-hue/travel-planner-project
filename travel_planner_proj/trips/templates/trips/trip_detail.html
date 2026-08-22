@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ trip.title }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+    <div>
+      <h1 class="mb-1">{{ trip.title }}</h1>
+      <p class="text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ trip.display_destination }} &middot;
+        <i class="bi bi-calendar3"></i> {{ trip.start_date|date:"M d" }} - {{ trip.end_date|date:"M d, Y" }} ({{ trip.duration_days }} days)</p>
+      <span class="badge badge-status-{{ trip.status }}">{{ trip.get_status_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'trips:update' trip.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+      <a href="{% url 'trips:delete' trip.pk %}" class="btn btn-outline-danger js-confirm" data-confirm="Delete this whole trip?"><i class="bi bi-trash"></i> Delete</a>
+    </div>
+  </div>
+
+  <!-- Quick stat cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="tp-stat-card bg-grad-blue"><div class="label">Budget</div><h3>${{ trip.total_budget }}</h3></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="tp-stat-card bg-grad-orange"><div class="label">Spent</div><h3>${{ trip.total_spent }}</h3></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="tp-stat-card bg-grad-green"><div class="label">Remaining</div><h3>${{ trip.budget_remaining }}</h3></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="tp-stat-card bg-grad-purple"><div class="label">Packing Ready</div><h3>{{ trip.packing_progress }}%</h3></div>
+    </div>
+  </div>
+
+  <!-- Module quick links -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <a href="{% url 'expenses:summary' trip.pk %}" class="btn btn-outline-primary w-100 py-3"><i class="bi bi-cash-coin d-block fs-4 mb-1"></i> Expenses & Budget</a>
+    </div>
+    <div class="col-md-3 col-6">
+      <a href="{% url 'packing:list' trip.pk %}" class="btn btn-outline-primary w-100 py-3"><i class="bi bi-bag-check d-block fs-4 mb-1"></i> Packing List</a>
+    </div>
+    <div class="col-md-3 col-6">
+      <a href="{% url 'notes:list' trip.pk %}" class="btn btn-outline-primary w-100 py-3"><i class="bi bi-journal-text d-block fs-4 mb-1"></i> Travel Notes</a>
+    </div>
+    <div class="col-md-3 col-6">
+      <a href="{% url 'hotels:list' %}" class="btn btn-outline-primary w-100 py-3"><i class="bi bi-building d-block fs-4 mb-1"></i> Find Hotels</a>
+    </div>
+  </div>
+
+  <!-- Itinerary builder -->
+  <div class="tp-form-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0"><i class="bi bi-calendar-week"></i> Itinerary</h4>
+      <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addDayModal"><i class="bi bi-plus"></i> Add Day</button>
+    </div>
+
+    {% for day in itinerary_days %}
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center bg-light">
+          <strong>{{ day.date|date:"l, M d, Y" }}{% if day.title %} — {{ day.title }}{% endif %}</strong>
+          <div>
+            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addActivityModal{{ day.id }}"><i class="bi bi-plus"></i> Activity</button>
+            <a href="{% url 'trips:delete_day' trip.pk day.id %}" class="btn btn-sm btn-outline-danger js-confirm" data-confirm="Remove this day and its activities?"><i class="bi bi-trash"></i></a>
+          </div>
+        </div>
+        <ul class="list-group list-group-flush">
+          {% for activity in day.activities.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-start">
+              <div>
+                {% if activity.time %}<span class="badge bg-secondary me-2">{{ activity.time|time:"H:i" }}</span>{% endif %}
+                <strong>{{ activity.title }}</strong>
+                <span class="chip">{{ activity.get_activity_type_display }}</span>
+                {% if activity.location %}<div class="small text-muted"><i class="bi bi-pin-map"></i> {{ activity.location }}</div>{% endif %}
+                {% if activity.description %}<div class="small">{{ activity.description }}</div>{% endif %}
+              </div>
+              <div class="text-end">
+                <div class="small text-success">${{ activity.estimated_cost }}</div>
+                <a href="{% url 'trips:delete_activity' trip.pk activity.id %}" class="small text-danger js-confirm" data-confirm="Remove this activity?">Remove</a>
+              </div>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-muted small">No activities yet for this day.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Add Activity Modal for this day -->
+      <div class="modal fade" id="addActivityModal{{ day.id }}" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <form method="post" action="{% url 'trips:add_activity' trip.pk day.id %}">
+              {% csrf_token %}
+              <div class="modal-header"><h5 class="modal-title">Add Activity - {{ day.date|date:"M d" }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+              <div class="modal-body">
+                <div class="mb-2"><label class="form-label">Title</label>{{ activity_form.title }}</div>
+                <div class="row">
+                  <div class="col-6 mb-2"><label class="form-label">Time</label>{{ activity_form.time }}</div>
+                  <div class="col-6 mb-2"><label class="form-label">Type</label>{{ activity_form.activity_type }}</div>
+                </div>
+                <div class="mb-2"><label class="form-label">Location</label>{{ activity_form.location }}</div>
+                <div class="mb-2"><label class="form-label">Description</label>{{ activity_form.description }}</div>
+                <div class="mb-2"><label class="form-label">Estimated Cost</label>{{ activity_form.estimated_cost }}</div>
+              </div>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Add Activity</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted">No itinerary days yet. Click "Add Day" to start building your schedule.</p>
+    {% endfor %}
+  </div>
+
+  <!-- Add Day Modal -->
+  <div class="modal fade" id="addDayModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form method="post" action="{% url 'trips:add_day' trip.pk %}">
+          {% csrf_token %}
+          <div class="modal-header"><h5 class="modal-title">Add Itinerary Day</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body">
+            <div class="mb-2"><label class="form-label">Date</label>{{ day_form.date }}</div>
+            <div class="mb-2"><label class="form-label">Day Title (optional)</label>{{ day_form.title }}</div>
+          </div>
+          <div class="modal-footer"><button type="submit" class="btn btn-primary">Add Day</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Expenses & Bookings summary -->
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="tp-form-card">
+        <h5 class="tp-section-title">Recent Expenses</h5>
+        {% for expense in expenses %}
+          <div class="d-flex justify-content-between border-bottom py-2">
+            <span>{{ expense.title }}</span>
+            <span class="text-success">${{ expense.amount }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted small">No expenses recorded yet.</p>
+        {% endfor %}
+        <a href="{% url 'expenses:summary' trip.pk %}" class="btn btn-sm btn-outline-primary mt-2">Manage Expenses</a>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="tp-form-card">
+        <h5 class="tp-section-title">Hotel Bookings</h5>
+        {% for booking in bookings %}
+          <div class="d-flex justify-content-between border-bottom py-2">
+            <span>{{ booking.hotel.name }}</span>
+            <span class="badge bg-secondary">{{ booking.get_status_display }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted small">No hotel bookings linked to this trip yet.</p>
+        {% endfor %}
+        <a href="{% url 'hotels:my_bookings' %}" class="btn btn-sm btn-outline-primary mt-2">View All Bookings</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

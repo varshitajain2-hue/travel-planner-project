@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Hotels{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+    <h2 class="tp-section-title mb-0">Hotels & Accommodation</h2>
+    {% if user.is_staff %}<a href="{% url 'hotels:create' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Add Hotel</a>{% endif %}
+  </div>
+
+  <form method="get" class="tp-form-card mb-4">
+    <div class="row g-3">
+      <div class="col-md-4"><input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search hotels, cities..."></div>
+      <div class="col-md-3">
+        <select name="destination" class="form-select">
+          <option value="">All Destinations</option>
+          {% for d in destinations %}<option value="{{ d.id }}" {% if request.GET.destination == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="min_stars" class="form-select">
+          <option value="">Any Stars</option>
+          {% for i in "12345" %}<option value="{{ i }}">{{ i }}+ Stars</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2"><input type="number" name="max_price" class="form-control" placeholder="Max $/night"></div>
+      <div class="col-md-1"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-search"></i></button></div>
+    </div>
+  </form>
+
+  <div class="row g-4">
+    {% for hotel in hotels %}
+      <div class="col-lg-4 col-md-6">
+        <div class="card tp-card">
+          <img src="{{ hotel.display_image_url }}" class="tp-card-img" alt="{{ hotel.name }}" loading="lazy">
+          <div class="card-body">
+            <h5 class="card-title mb-1">{{ hotel.name }}</h5>
+            <p class="text-muted small mb-1"><i class="bi bi-geo-alt"></i> {{ hotel.destination.city }}, {{ hotel.destination.country }}</p>
+            <p class="star-rating small mb-2">{% for i in "12345" %}<i class="bi bi-star{% if forloop.counter <= hotel.star_rating %}-fill{% endif %}"></i>{% endfor %}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-bold text-primary">${{ hotel.price_per_night }}<span class="small text-muted fw-normal">/night</span></span>
+              <a href="{{ hotel.get_absolute_url }}" class="btn btn-sm btn-primary">View <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="empty-state"><i class="bi bi-building"></i><p>No hotels found.</p></div></div>
+    {% endfor %}
+  </div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}
